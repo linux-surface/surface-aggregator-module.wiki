@@ -1,3 +1,5 @@
+Note: You normally do not need to manually install these modules if you are already using a kernel from https://github.com/linux-surface/linux-surface.
+
 To test these modules, you need a custom kernel with the patches found in this repository applied.
 These patches are in the mainline kernel since v5.6.
 For a full set of patches, see [this][patches-linux-surface] repository.
