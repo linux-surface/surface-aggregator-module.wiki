@@ -12,7 +12,7 @@ Alternatively, the dGPU power state can be accessed via its sysfs attribute
 i.e. it can be queried and set via this attribute using your standard boolean parameter strings (meaning one of `off`/`0`/`n` or `on`/`1`/`y`).
 
 _Warning:_
-It is strongly recommended you unload the graphics driver (e.g. `nvidia` or `nouveau`) before disabling the dGPU dynamically.
+It is strongly recommended you unload the graphics driver (e.g. `nvidia` or `nouveau`) before disabling the dGPU, either dynamically of forcefully by detaching the clipboard.
 While it seems possible to disable the dGPU with the `nvidia` driver loaded programs using it will crash even though the driver itself won't.
 Unloading the module only succeeds when no program is using the dGPU and is therefore safe step to avoid such crashes.
 
