@@ -1,5 +1,7 @@
 ### Supported Features and Devices
 
+_Note:_ The Surface Book 3 currently requires the module to be built and installed from the `feature/sb3-v2` branch. See [[Testing/Installing|Testing-and-Installing]] for details on the installation process.
+
 | Device                 | Supported Features                                                           | Known Issues/Missing Features                                |
 |------------------------|------------------------------------------------------------------------------|--------------------------------------------------------------|
 | Surface Book 2         | lid status, battery status, clipboard detach events, performance-modes, dGPU | -                                                            |
