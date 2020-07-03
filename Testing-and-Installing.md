@@ -27,3 +27,6 @@ If you want to permanently install the modules (or ensure it is loaded during bo
 To uninstall it, run `make dkms-uninstall`.
 In case you've installed a patched kernel already contiaining the in-kernel version of this module, dkms should detect this and override the in-kernel modules with the externally built ones.
 This should get reverted by uninstalling the modules via the command above.
+
+
+[patches-linux-surface]: https://github.com/linux-surface/linux-surface/tree/master/patches/
