@@ -1,1 +1,1 @@
-Welcome to the linux-surfacegen5-acpi wiki!
+Welcome to the Surface System Aggregator Module driver wiki!
