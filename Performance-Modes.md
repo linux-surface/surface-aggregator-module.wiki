@@ -26,3 +26,6 @@ Valid performance-modes are:
 
 You can also set the initial performance-mode (being applied when the module is loaded) using the `perf_mode_init` module-parameter, as well as the state being applied when it is unloaded using the `perf_mode_exit` parameter.
 In both cases, the special value of `0` will keep the performance-state as-is (this is the default behavior).
+
+
+[surface-control]: https://github.com/linux-surface/surface-control
