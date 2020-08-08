@@ -16,12 +16,13 @@ If you have all the prequisites, you can
 ### Build/Test the modules
 
 You can build the modules by running `make` inside the `module/` directory.
-After that, you can load the modules by running the `ssam-modprobe` script, found in the `scripts/` directory with `insmod` as parameter from the module directory (i.e. `sudo ../scripts/ssam-modprobe insmod`).
-After testing remove it with `ssam-modprobe rmmod`.
+After that, you can load the modules by running `make insmod` and remove them by running `make rmmod`.
 
 If you have the linux-surface kernel installed, you will need to unload the built-in SAM modules first.
-Similar to loading the externally built modules, you can do this by running `sudo ./scripts/ssam-modprobe -r`.
-You can load the in-kernel modules again after testing via `sudo ./scripts/ssam-modprobe`.
+Similar to loading the externally built modules, you can do this by running `make modprobe-unload`.
+You can load the in-kernel modules again after testing via `make modprobe-load`.
+
+As an alternative to the make targets, you can also run the `ssam-modprobe` script directly, with no parameters to load the in-kernel modules, the `-r` parameter to unload the in-kernel modules, the `insmod` parameter to load the externally built modules from the current directory (i.e. your current directory needs to be `module/src/), and `rmmod` to unload the externally built modules.
 
 ### Permanently install the modules
 
