@@ -5,7 +5,7 @@ _Note:_ The Surface Book 3 currently requires the module to be built and install
 | Device                 | Supported Features                                                           | Known Issues/Missing Features                                |
 |------------------------|------------------------------------------------------------------------------|--------------------------------------------------------------|
 | Surface Book 2         | lid status, battery status, clipboard detach events, performance-modes, dGPU | -                                                            |
-| Surface Book 3         | lid status, battery status, clipboard detach events, performance-modes, dGPU | incomplete, needs branch `feature/sb3-v2`, see #39, #40, #42 |
+| Surface Book 3         | lid status, battery status, performance-modes, dGPU                          | clipboard detach events (#39)                                |
 | Surface Laptop         | battery status, keyboard                                                     | caps-lock indicator (#8), performance-modes (#18)            |
 | Surface Laptop 2       | battery status, keyboard                                                     | caps-lock indicator (#8), performance-modes (#18)            |
 | Surface Laptop 3 (13") | battery status, keyboard, performance-modes                                  | -                                                            |
