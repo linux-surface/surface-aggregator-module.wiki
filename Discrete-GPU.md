@@ -1,4 +1,4 @@
-The `surface_sam_hps` driver provides support for power control of the discrete GPU (dGPU) on the Surface Book 2 and Surface Book 3.
+The `surface_hotplug` driver provides support for power control of the discrete GPU (dGPU) on the Surface Book 2 and Surface Book 3.
 By default, the dGPU is turned off at boot.
 
 ### Controlling the dGPU Power State
@@ -18,7 +18,7 @@ Unloading the module only succeeds when no program is using the dGPU and is ther
 
 #### Via Module Parameters
 
-The dGPU power-state can also be automatically set when the HPS module is loaded or unloaded via the following module parameters:
+The dGPU power-state can also be automatically set when the hotplug module is loaded or unloaded via the following module parameters:
 
 - `dgpu_power_init`:
   - Description: The power-state to set when loading this module.
@@ -37,7 +37,7 @@ The dGPU power-state can also be automatically set when the HPS module is loaded
   - Default: `-1` (as-is).
 
 _Warning:_
-By default, the dGPU is turned off when the HPS module loads, changing this behavior may have unwanted side-effects.
+By default, the dGPU is turned off when the hotplug module loads, changing this behavior may have unwanted side-effects.
 Some desktop-environments (including Gnome) claim the dGPU when it is turned on during their initialization phase.
 This will result in you being unable to unload the graphics driver and ultimately crashes or hang-ups when you disable the dGPU dynamically.
 Keeping the dGPU disabled during this initialization phase avoids this problem, so if you want the dGPU to be permanently powered on, you may want to write a script that runs after you log in into your desktop environment.
