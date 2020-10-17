@@ -116,3 +116,9 @@ To fully disable the dGPU (e.g. for power-savings)
 Additionally, I recommend adjusting the performance mode of your device to your needs, e.g. by running `sudo surface performance set 4` to set the device to best-performance mode or `sudo surface performance set 1` to set the device to the default performance mode.
 This has a direct influence on the cooling strategy of the device.
 See the help-text printed when running `surface performance` for more details on this.
+
+**Running `nvidia-settings` with this setup:** To successfully run `nvidia-settings`, you'll have to run it via `optirun` as it won't be able to detect the dGPU otherwise. Furthermore, you'll have to tell it the X-server display that is used by `optirun`.
+
+To figure out which X-server display is used by optirun, run `(cd /tmp/.X11-unix && for x in X*; do echo ":${x#X}"; done)` to list all current displays, then run something via optirun (e.g. `optirun glxgears`) and, while still running that, run `(cd /tmp/.X11-unix && for x in X*; do echo ":${x#X}"; done)` again. In the second run, you should see an additional display. This is the one you need.
+
+Finally, run `nvidia-settings` via `optirun nvidia-settings -c :8`, where `:8` is the display you found in the previous step (replace that if necessary).
