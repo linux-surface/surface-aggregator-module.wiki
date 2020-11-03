@@ -1,124 +1,170 @@
-The `surface_hotplug` driver provides support for power control of the discrete GPU (dGPU) on the Surface Book 2 and Surface Book 3.
-By default, the dGPU is turned off at boot.
+_Note:_
+There have been recent changes to the discrete GPU (dGPU) power control.
+With those changes, the discrete GPU (dGPU) power is fully managed by the kernel.
+There is no option to set the power manually, other than influencing the decisions taken by the kernel, which boils down to enabling/disabling runtime suspend for it (which you will only have to set up once).
+Trying to explicitly set the power via `surface dgpu` will not work any more.
 
-### Controlling the dGPU Power State
+## Finding the dGPU PCIe Device
 
-The easiest way to change the dGPU power state is to use the [surface][surface-control] command line utility.
-With it installed, simply run `sudo surface dgpu set <state>` where `<state>` is either `on` or `off`.
-Alternatively, the dGPU power state can be accessed via its sysfs attribute
+For some of the configuration below, you will need to access the dGPU in sysfs.
+To find the correct sysfs path, you will need to know your bus, device, and function numbers.
+You can get those via `lspci | grep -i nvidia`.
+This should yield something like
 ```
-/sys/bus/acpi/devices/MSHW0153:00/physical_node/dgpu_power
+02:00.0 3D controller: NVIDIA Corporation GP107M [GeForce GTX 1050 Mobile] (rev a1)
 ```
-i.e. it can be queried and set via this attribute using your standard boolean parameter strings (meaning one of `off`/`0`/`n` or `on`/`1`/`y`).
+or, more generic
+```xml
+<bus>:<device>.<function> <description>
+```
+where the bus, device, and function numbers are the `02:00.0`.
+For this example, this yields the sysfs path
+```
+/sys/bus/pci/devices/0000:02:00.0/
+```
+or, again more generic
+```
+/sys/bus/pci/devices/0000:<bus>:<device>.<function>/
+```
+We will refer to this as
+```xml
+/sys/bus/pci/devices/<dgpu>/
+```
+later on.
 
-_Warning:_
-It is strongly recommended you unload the graphics driver (e.g. `nvidia` or `nouveau`) before disabling the dGPU, either dynamically of forcefully by detaching the clipboard.
-While it seems possible to disable the dGPU with the `nvidia` driver loaded programs using it will crash even though the driver itself won't.
-Unloading the module only succeeds when no program is using the dGPU and is therefore safe step to avoid such crashes.
+## Enabling Runtime PM
 
-#### Via Module Parameters
+The kernel can automatically turn the dGPU off when unused.
+This is referred to as runtime-PM or runtime-suspend and needs to be enabled explicitly.
 
-The dGPU power-state can also be automatically set when the hotplug module is loaded or unloaded via the following module parameters:
+### Why you Should Care About Runtime PM
 
-- `dgpu_power_init`:
-  - Description: The power-state to set when loading this module.
-  - Values: `0` (off), `1` (on), `-1` (as is).
-  - Default: `0` (off).
+First, let's look at why you should care about runtime PM.
+Runtime PM can significantly reduce power consumption.
+This does not only hold for the dGPU, but also for other devices, so consider setting up something like `powertop` or custom `udev` rules for that.
+With respect to the dGPU, the following difference in power consumption can be observed without runtime PM:
 
-- `dgpu_power_exit`:
-  - Description: The power-state to set when unloading this module.
-  - Values: `0` (off), `1` (on), `-1` (as is).
-  - Default: `1` (on).
+| dGPU state             | Power draw |
+|------------------------|------------|
+| dGPU in D3cold (off)   | 5W         |
+| dGPU on without driver | 7W         |
+| dGPU on with driver    | 10+W       |
 
-- `dgpu_power_susp`:
-  - Description: The power-state to set when suspending the device.
-    The previous power-state will be restored when resuming.
-  - Values: `0` (off), `1` (on), `-1` (as is).
-  - Default: `-1` (as-is).
+In the worst case, the dGPU may double your power draw (and also get annoyingly warm) without you even using it.
+Note that this testing is somewhat informal, and you can get better baseline results with further tuning of other devices.
+The "dGPU on with driver" value represents the `nvidia` driver loaded without power-management options enabled.
+By setting appropriate power management options for the driver (discussed below), you can get values equivalent to "dGPU in D3cold".
 
-_Warning:_
-By default, the dGPU is turned off when the hotplug module loads, changing this behavior may have unwanted side-effects.
-Some desktop-environments (including Gnome) claim the dGPU when it is turned on during their initialization phase.
-This will result in you being unable to unload the graphics driver and ultimately crashes or hang-ups when you disable the dGPU dynamically.
-Keeping the dGPU disabled during this initialization phase avoids this problem, so if you want the dGPU to be permanently powered on, you may want to write a script that runs after you log in into your desktop environment.
+### Runtime Suspend
 
+For the device to actually enter runtime suspend, a couple of conditions need to be fulfilled:
 
-### Setting-Up the dGPU for use with `bumblebee` and the Official Nvidia Driver on Arch Linux
+- runtime suspend must be enabled for the device,
+- the device must not be used, and
+- if a driver is bound to the device, it must support runtime suspend, too.
 
-This should be similar on other distributions, as always, consult your respective help-pages and wikis.
-For this, I assume you have the [surface](https://github.com/qzed/linux-surface-control) command line utility installed.
-Alternatively, have a look above on how to turn on/off the dGPU manually via sysfs.
+Thus enabling runtime PM is not the only factor.
+Luckily for us, the nvidia driver has fairly decent runtime PM support, if properly configured.
 
-To set-up the dGPU
+#### Enabling Runtime Suspend
 
-1. Install the nvidia driver (e.g. `nvidia-dkms`).
-   Note that, if you have a custom kernel, it is important you choose a locally compiled version (as usually indicated by the `-dkms` suffix).
-   Make sure that the driver has been successfully installed afterwards by running `dkms status` (if you've installed a `-dkms` version).
-   This should print a line with the nvidia and version and kernel versions, followed by `installed`. 
+You can enable runtime suspend by writing `auto` to the device's `power/control` file, i.e.
+```
+echo auto | sudo tee /sys/bus/pci/devices/<dgpu>/power/control
+```
+where `<dgpu>` represents the bus, device, and function numbers of your dGPU (see above on how to find these).
+Note that this has to be repeated each boot.
+To automate this, you can rely on `udev` or `powertop`.
+For powertop, see the respective documentation.
+For udev, simply create a file `/etc/udev/rules.d/30-pci_pm.rules` with the contents
+```sh
+ACTION=="add|change", SUBSYSTEM=="pci", ATTR{vendor}=="0x10de", ATTR{power/control}="auto"
+```
+This will enable runtime PM for all NVIDIA devices (after the next reboot).
+You can drop the `ATTR{vendor}=="0x10de"` to enable runtime suspend for all PCI devices (note that this may cause some issues, so please check without runtime suspend enabled before submitting any bugs, or explicitly state that this is caused by runtime suspend).
 
-2. Install `bumblebee`.
+#### Configuring the `nvidia` Driver
 
-3. Add your user to the `bumblebee` group (e.g. `usermod -a -G bumblebee <yourusername>`).
+Runtime suspend will work with the changes above as long as you do not load any driver for the dGPU.
+If you do not wish to use the dGPU, it is easiest if you just blacklist all drivers by creating `/etc/modprobe.d/dgpu.conf` with the contents
+```
+blacklist i2c_nvidia_gpu
+blacklist nouveau
+blacklist nvidia
+blacklist nvidia-drm
+blacklist nvidia-modeset
+alias i2c_nvidia_gpu off
+alias nouveau off
+alias nvidia off
+alias nvidia-drm off
+alias nvidia-modeset off
+```
 
-4. Configure `bumblebee`: Specifically, make sure that the following options are set:
-   - In `/etc/bumblebee/bumblebee.conf`:
-     ```sh
-     [bumblebeed]
-     # ...
-     Driver=nvidia             # use nvidia driver stub below
-     # ...
+If you want to use the dGPU, you might want to consider using the [`system76-power`](https://github.com/pop-os/system76-power) utility, which does driver configuration for you.
+If you insist on configuring the driver manually for hybrid use, create `/etc/modprobe.d/dgpu.conf` with the contents
+```
+blacklist i2c_nvidia_gpu
+alias i2c_nvidia_gpu off
+options nvidia NVreg_DynamicPowerManagement=0x02
+options nvidia-drm modeset=1
+```
+Specifically, the option `NVreg_DynamicPowerManagement=0x02` will enable proper runtime suspend support in the driver.
 
-     [driver-nvidia]
-     KernelDriver=nvidia       # use the NVIDIA kernel driver
-     PMMethod=none             # don't use bbswitch/vga-switcheroo, need to manually set power via surface-control
-     # ...
-     XorgConfFile=/etc/bumblebee/xorg.conf.nvidia    # xorg config to use
-     # ...
-     ```
-   - In `/etc/bumblebee/xorg.conf.nvidia`:
-     ```sh
-     Section "Device"
-         Identifier  "DiscreteNvidia"
-         Driver      "nvidia"
-         VendorName  "NVIDIA Corporation"
+Note, however, that _this will not let you detach the clipboard safely_ as long as the driver is loaded and you may not be able to unload the driver if you've started a desktop environment with the drivers loaded (XWayland and X11 will may the driver from unloading).
+Detaching the clipboard with drivers loaded can lead to lock-ups and crashes.
 
-         BusID       "PCI:02:00:0"                   # set this to the PCI ID of your dGPU
-         # ...
-     EndSection
-     ```
-     Make sure to set the `BusID` to the PCI ID of your dGPU.
-     You can find that by running `lspci` when your dGPU is turned on. Look for `3D controller: NVIDIA Corporation`, the number before that is the ID you need.
+### Ensuring Everything Works
 
-4. Enable `bumblebeed.service` (`systemctl enable bumblebeed.service`).
-   Alternatively, you can also start/stop the service before/after each use.
+To ensure that the dGPU is turned off when it's not in use, you can query the `power_state` attribute of the device, i.e. run
+```
+cat /sys/bus/pci/devices/<dgpu>/power_state
+```
+This will return the current power state of the device, which can be
+- `D0` if in use
+- `D1`, `D2`, or `D3hot` if in a low-power state, or
+- `D3cold` if fully turned off.
 
-4. Reboot.
+Ideally, you want it to be in `D3cold` when it's not in use.
+Note, however, that if configured for hybrid mode as described above, this state may not be achievable due to XWayland/X11.
+You can get around this by blacklisting all drivers at boot and then later removing that blacklist (e.g. via system76-power), which, however, has the drawback that you can't use PRIME offloading any more and need to rely on bumblebee again.
 
-Now you can actually use the dGPU. I recommend putting the commands below into a simple wrapper script.
+## Configuration / Troubleshooting for Bumbleblee
 
-5. Turn on dGPU, e.g. via `sudo surface dgpu set on`.
+While it is generally preferred to use something like `system76-power` and PRIME offloading, this requires rebooting to be able to unload the `nvidia` driver, which is a requirement to detach the clipboard.
+You can allow for the driver to be unloaded by blacklisting all drivers at boot, ensuring that XWayland/X11 won't load and bind to them, which however breaks PRIME, leaving you bumblebee/optirun/primusrun/pvkrun as pretty much the only solution.
 
-6. Load the Nvidia modules (`sudo nvidia-modprobe`).
+Note that the same reason, i.e. XWayland/X11 loading and binding to the driver/device, will break D3cold support, so there is also a case to be made for bumblebee if you care about power savings and don't actively use the dGPU often.
 
-7. If you encounter a message indicating that the Bumblebee daemon has not been startet yet, you may need to wait a bit for `bumblebeed.service` to become active or alternatively run `systemctl start bumblebeed.service`.
+For details on configuration, please refer to https://wiki.archlinux.org/index.php/bumblebee#Configuration or the documentation of your respective distribution.
+In this regard, the Surface devices are no different than many other non-Surface devices.
+Additionally, you may want to ensure that you have the following configuration options set:
 
-8. Run your desired application on the dGPU with `optirun <application>`. To verify the Nvidia GPU is actually used, you can run `optirun glxgears -v`.
+- In `/etc/bumblebee/bumblebee.conf`:
+  ```sh
+  [bumblebeed]
+  # ...
+  Driver=nvidia             # use nvidia driver stub below
+  # ...
 
-To fully disable the dGPU (e.g. for power-savings)
+  [driver-nvidia]
+  KernelDriver=nvidia       # use the NVIDIA kernel driver
+  PMMethod=none             # don't use bbswitch/vga-switcheroo, need to manually set power via surface-control
+  # ...
+  XorgConfFile=/etc/bumblebee/xorg.conf.nvidia    # xorg config to use
+  # ...
+  ```
 
-9. Close all applications using the dGPU.
+- In `/etc/bumblebee/xorg.conf.nvidia`:
+  ```sh
+  Section "Device"
+      Identifier  "DiscreteNvidia"
+      Driver      "nvidia"
+      VendorName  "NVIDIA Corporation"
 
-10. Unload the Nvidia driver modules (`sudo modprobe -r nvidia_modeset` followed by `sudo modprobe -r nvidia`).
-    If you encounter a message specifying that the `nvidia` module is in use, you either have other modules depending on the `nvidia` driver, which you need to unload, or applications using it, which you need to close.
+      BusID       "PCI:02:00:0"                   # set this to the PCI ID of your dGPU
+      # ...
+  EndSection
+  ```
 
-11. Turn off the dGPU, e.g. via `sudo surface dgpu set off`.
-
-Additionally, I recommend adjusting the performance mode of your device to your needs, e.g. by running `sudo surface performance set 4` to set the device to best-performance mode or `sudo surface performance set 1` to set the device to the default performance mode.
-This has a direct influence on the cooling strategy of the device.
-See the help-text printed when running `surface performance` for more details on this.
-
-**Running `nvidia-settings` with this setup:** To successfully run `nvidia-settings`, you'll have to run it via `optirun` as it won't be able to detect the dGPU otherwise. Furthermore, you'll have to tell it the X-server display that is used by `optirun`.
-
-To figure out which X-server display is used by optirun, run `(cd /tmp/.X11-unix && for x in X*; do echo ":${x#X}"; done)` to list all current displays, then run something via optirun (e.g. `optirun glxgears`) and, while still running that, run `(cd /tmp/.X11-unix && for x in X*; do echo ":${x#X}"; done)` again. In the second run, you should see an additional display. This is the one you need.
-
-Finally, run `nvidia-settings` via `optirun nvidia-settings -c :8`, where `:8` is the display you found in the previous step (replace that if necessary).
+  Make sure to set the `BusID` to the PCI device, bus, and function number of your dGPU.
+  See above on how to find those.
