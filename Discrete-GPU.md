@@ -44,11 +44,11 @@ Runtime PM can significantly reduce power consumption.
 This does not only hold for the dGPU, but also for other devices, so consider setting up something like `powertop` or custom `udev` rules for that.
 With respect to the dGPU, the following difference in power consumption can be observed without runtime PM:
 
-| dGPU state             | Power draw |
-|------------------------|------------|
-| dGPU in D3cold (off)   | 5W         |
-| dGPU on without driver | 7W         |
-| dGPU on with driver    | 10+W       |
+| dGPU state             | Power draw (full device) |
+|------------------------|--------------------------|
+| dGPU in D3cold (off)   | 5W                       |
+| dGPU on without driver | 7W                       |
+| dGPU on with driver    | 10+W                     |
 
 In the worst case, the dGPU may double your power draw (and also get annoyingly warm) without you even using it.
 Note that this testing is somewhat informal, and you can get better baseline results with further tuning of other devices.
