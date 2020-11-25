@@ -93,11 +93,13 @@ blacklist nouveau
 blacklist nvidia
 blacklist nvidia-drm
 blacklist nvidia-modeset
+blacklist nvidia_uvm
 alias i2c_nvidia_gpu off
 alias nouveau off
 alias nvidia off
 alias nvidia-drm off
 alias nvidia-modeset off
+alias nvidia_uvm off
 ```
 
 If you want to use the dGPU, you might want to consider using the [`system76-power`](https://github.com/pop-os/system76-power) utility, which does driver configuration for you.
