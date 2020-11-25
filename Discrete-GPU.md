@@ -102,7 +102,7 @@ alias nvidia-modeset off
 alias nvidia_uvm off
 ```
 
-If you want to use the dGPU, you might want to consider using the [`system76-power`](https://github.com/pop-os/system76-power) utility, which does driver configuration for you.
+If you want to use the dGPU, you might want to consider using the [`system76-power`](https://github.com/pop-os/system76-power) utility, which does driver configuration for you (note: at the moment, this does not seem to blacklist `nvidia_uvm`, so you may want to add a new blacklist/alias-off entry for that).
 If you insist on configuring the driver manually for hybrid use, create `/etc/modprobe.d/dgpu.conf` with the contents
 ```
 blacklist i2c_nvidia_gpu
