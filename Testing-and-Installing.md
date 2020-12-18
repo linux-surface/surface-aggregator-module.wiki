@@ -22,7 +22,7 @@ If you have the linux-surface kernel installed, you will need to unload the buil
 Similar to loading the externally built modules, you can do this by running `make modprobe-unload`.
 You can load the in-kernel modules again after testing via `make modprobe-load`.
 
-As an alternative to the make targets, you can also run the `ssam-modprobe` script directly, with no parameters to load the in-kernel modules, the `-r` parameter to unload the in-kernel modules, the `insmod` parameter to load the externally built modules from the current directory (i.e. your current directory needs to be `module/src/), and `rmmod` to unload the externally built modules.
+As an alternative to the make targets, you can also run the `ssam-modprobe` script directly, with no parameters to load the in-kernel modules, the `-r` parameter to unload the in-kernel modules, the `insmod` parameter to load the externally built modules from the current directory (i.e. your current directory needs to be `module/src/`), and `rmmod` to unload the externally built modules.
 
 ### Permanently install the modules
 
