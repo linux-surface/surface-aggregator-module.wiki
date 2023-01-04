@@ -37,6 +37,7 @@ From what I can figure out, the (newer) Surface devices use two different ARM ch
 
 - [Kinetis K22F](http://cache.freescale.com/files/microcontrollers/doc/data_sheet/K22P121M120SF7.pdf) on Surface Book 2, Surface Pro 5, Surface Pro 6, ..?
 - [Kinetis KL17](http://cache.freescale.com/files/32bit/doc/data_sheet/KL17P64M48SF6.pdf?fsrch=1&sr=1&pageNum=1) on Surface Pro 4, Surface Book 1, ..?
+- NXP LPC54Sxx on Surface Pro 7, Surface Pro X, ..? ([Datasheet](https://www.nxp.com/docs/en/data-sheet/LPC540xx.pdf), [user manual](https://www.mouser.com/pdfdocs/NXP_LPC540_UM.pdf), [SVD](https://github.com/NXPmicro/mcux-soc-svd/tree/main/LPC54S005))
 
 In addition to these two chips, there are also two different communication interfaces:
 
