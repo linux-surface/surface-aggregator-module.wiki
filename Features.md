@@ -20,5 +20,4 @@
 ### Additional information for Features
 
 - [[Clipboard Detachment:|Clipboard-Detachment-for-Surface-Book-2-and-3]] Speeds up clipboard detachment on the Surface Book 2 and 3.
-- [[Discrete GPU:|Discrete-GPU]] Control dGPU power and disable it at boot (default). Have a look at this page if you want to use the dGPU with this driver installed.
 - [[Platform Profiles/Performance-Modes:|Performance-Modes]] Control performance mode to influence cooling behavior and performance characteristics of the device.
